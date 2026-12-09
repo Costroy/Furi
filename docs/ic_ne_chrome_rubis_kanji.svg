@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <radialGradient id="bgBadge" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#171324"/>
+      <stop offset="100%" stop-color="#07070A"/>
+    </radialGradient>
+    <linearGradient id="borderBadge" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF2E54"/>
+      <stop offset="50%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="pipsBadge" x1="132" y1="78" x2="380" y2="164" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF2E54"/>
+      <stop offset="50%" stop-color="#FF6B81"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="strokeBadgeL" x1="170" y1="210" x2="364" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF2E54"/>
+      <stop offset="55%" stop-color="#FF5168"/>
+      <stop offset="100%" stop-color="#B175EC"/>
+    </linearGradient>
+    <linearGradient id="strokeBadgeR" x1="342" y1="210" x2="148" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#F0DBFF"/>
+      <stop offset="100%" stop-color="#CA94FF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bgBadge)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" stroke="url(#borderBadge)" stroke-opacity="0.85" stroke-width="8"/>
+
+  <!-- 3 Bold High-Contrast Ruby-Amethyst Diamond Pips -->
+  <polygon points="158,100 188,130 158,160 128,130" fill="url(#pipsBadge)"/>
+  <polygon points="256,76 292,112 256,148 220,112" fill="url(#pipsBadge)"/>
+  <polygon points="354,100 384,130 354,160 324,130" fill="url(#pipsBadge)"/>
+
+  <!-- Thicker, High-Contrast Kanji Mark -->
+  <rect x="116" y="190" width="280" height="34" rx="17" fill="url(#strokeBadgeR)"/>
+  <path d="M178 218 C198 308 256 368 364 410" stroke="url(#strokeBadgeL)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M334 218 C314 308 256 368 148 410" stroke="url(#strokeBadgeR)" stroke-width="34" stroke-linecap="round"/>
+</svg>

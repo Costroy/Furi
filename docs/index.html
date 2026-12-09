@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Furi For All — Contextual Japanese Furigana &amp; Reader</title>
+    <meta
+      name="description"
+      content="Read any Japanese webpage effortlessly with instant hover Furigana, word &amp; sentence translations, JLPT page scanning, and built-in flashcards."
+    />
+    <link rel="icon" type="image/svg+xml" href="ic_ne_chrome_rubis_kanji.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #07070a;
+        --surface: #131318;
+        --card: #1b1b20;
+        --border: #4c4452;
+        --text: #e4e1e9;
+        --muted: #cec3d3;
+        --amethyst: #ca94ff;
+        --ruby: #ff5168;
+        --ruby-btn: #c7003a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at 50% 0%, #171324 0%, var(--bg) 55%);
+        color: var(--text);
+        font-family: "Instrument Sans", "Noto Sans JP", sans-serif;
+        line-height: 1.55;
+        padding: 36px 20px 48px;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+      }
+
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 14px;
+      }
+
+      .hero-logo {
+        width: 76px;
+        height: 76px;
+        filter: drop-shadow(0 0 24px rgba(255, 46, 84, 0.35));
+      }
+
+      .hero-kicker {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--amethyst);
+      }
+
+      h1 {
+        margin: 0;
+        font-family: "Alata", sans-serif;
+        font-size: clamp(30px, 4.5vw, 46px);
+        font-weight: 400;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-sub {
+        margin: 0;
+        max-width: 600px;
+        font-size: 16.5px;
+        color: var(--muted);
+      }
+
+      /* Live visual preview card */
+      .preview-card {
+        background: var(--card);
+        border: 1px solid rgba(202, 148, 255, 0.45);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 0 36px rgba(202, 148, 255, 0.12);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .preview-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ruby);
+      }
+
+      .preview-sentence {
+        font-family: "Noto Sans JP", sans-serif;
+        font-size: clamp(18px, 2.5vw, 22px);
+        line-height: 2.4;
+        color: #ffffff;
+        margin: 0;
+      }
+
+      .preview-word {
+        position: relative;
+        display: inline-block;
+        background: rgba(202, 148, 255, 0.28);
+        border-radius: 5px;
+        padding: 0 3px;
+      }
+
+      .preview-bubble {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 2px;
+        background: rgba(27, 27, 32, 0.98);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 7px 11px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+        align-self: flex-start;
+      }
+
+      .pb-trad {
+        color: var(--ruby);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .pb-furi {
+        color: var(--amethyst);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      /* Features */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 16px;
+      }
+
+      .step-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+      }
+
+      .step-num {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--amethyst);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+
+      .step-title {
+        margin: 0 0 6px;
+        font-family: "Alata", sans-serif;
+        font-size: 18px;
+        font-weight: 400;
+      }
+
+      .step-desc {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      /* Plans */
+      .plans-section {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .plans-header {
+        text-align: center;
+      }
+
+      .plans-header h2 {
+        margin: 4px 0 0;
+        font-family: "Alata", sans-serif;
+        font-size: 26px;
+        font-weight: 400;
+      }
+
+      .plans-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+
+      .plan-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .plan-card.pro {
+        border-color: rgba(202, 148, 255, 0.6);
+        box-shadow: 0 0 24px rgba(202, 148, 255, 0.14);
+      }
+
+      .plan-card.super {
+        border-color: rgba(255, 81, 104, 0.72);
+        box-shadow: 0 0 28px rgba(255, 81, 104, 0.2);
+      }
+
+      .plan-kicker {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .plan-card.pro .plan-kicker,
+      .plan-card.pro h3 {
+        color: var(--amethyst);
+      }
+
+      .plan-card.super .plan-kicker,
+      .plan-card.super h3 {
+        color: var(--ruby);
+      }
+
+      .plan-card h3 {
+        margin: 0;
+        font-family: "Alata", sans-serif;
+        font-size: 21px;
+        font-weight: 400;
+      }
+
+      .plan-price {
+        font-family: "Alata", sans-serif;
+        font-size: 26px;
+        color: #ffffff;
+      }
+
+      .plan-price span {
+        font-family: "Instrument Sans", sans-serif;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .plan-card ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 13.5px;
+        color: var(--muted);
+        flex: 1;
+      }
+
+      .plan-card li::before {
+        content: "✓ ";
+        color: var(--amethyst);
+        font-weight: 700;
+      }
+
+      .plan-card.super li::before {
+        color: var(--ruby);
+      }
+
+      .plan-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        margin-top: 8px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        transition: transform 0.14s ease, filter 0.14s ease;
+      }
+
+      .plan-cta:active {
+        transform: scale(0.98);
+      }
+
+      .plan-cta.free {
+        background: var(--surface);
+        color: var(--muted);
+      }
+
+      .plan-cta.pro {
+        background: #ddb8ff;
+        color: #490081;
+        border-color: rgba(202, 148, 255, 0.7);
+        box-shadow: 0 0 18px rgba(202, 148, 255, 0.25);
+      }
+
+      .plan-cta.super {
+        background: var(--ruby-btn);
+        color: #ffd7d7;
+        border-color: rgba(255, 81, 104, 0.7);
+        box-shadow: 0 0 22px rgba(255, 81, 104, 0.35);
+      }
+
+      .plan-cta.pro:hover,
+      .plan-cta.super:hover {
+        filter: brightness(1.08);
+      }
+
+      /* Tutorial */
+      .tutorial-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+      }
+
+      .tuto-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .tuto-mockup {
+        background: #0d0d12;
+        border: 1px solid rgba(202, 148, 255, 0.35);
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 11.5px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .mock-pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 7px;
+        font-weight: 700;
+        text-align: center;
+        background: #c7003a;
+        color: #ffd7d7;
+      }
+
+      .mock-key {
+        background: #1b1b20;
+        border: 1px dashed var(--amethyst);
+        border-radius: 6px;
+        padding: 5px 8px;
+        font-family: monospace;
+        font-size: 11px;
+        color: var(--amethyst);
+        text-align: center;
+      }
+
+      .mock-row {
+        display: flex;
+        gap: 5px;
+      }
+
+      .mock-input {
+        flex: 1;
+        background: #1b1b20;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 7px;
+        color: var(--muted);
+        font-size: 10.5px;
+      }
+
+      .mock-btn {
+        background: #ddb8ff;
+        color: #490081;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-weight: 700;
+        font-size: 10.5px;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        padding-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      footer a {
+        color: var(--amethyst);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <section class="hero">
+        <img
+          src="ic_ne_chrome_rubis_kanji.svg"
+          alt="Furi For All Logo"
+          class="hero-logo"
+        />
+        <span class="hero-kicker">Chrome Extension · Manifest V3</span>
+        <h1>Furi For All</h1>
+        <p class="hero-sub">
+          Read any Japanese webpage effortlessly with instant hover Furigana,
+          word &amp; sentence translations, JLPT page scanning, and built-in
+          flashcards.
+        </p>
+      </section>
+
+      <section class="preview-card" aria-label="How Furi For All looks">
+        <span class="preview-label">Instant Hover Preview</span>
+        <div class="preview-bubble">
+          <span class="pb-trad">Completion, Perfection</span>
+          <span class="pb-furi">かんせい · kansei</span>
+        </div>
+        <p class="preview-sentence" lang="ja">
+          東京では大型オフィスが<span class="preview-word">完成</span>しても、すぐに満室になります。
+        </p>
+      </section>
+
+      <section class="steps">
+        <article class="step-card">
+          <span class="step-num">01 · Hover</span>
+          <h2 class="step-title">Instant Furigana</h2>
+          <p class="step-desc">
+            Hover or click any Japanese word on any website to see Hiragana or
+            Romaji readings and English meanings.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <span class="step-num">02 · Remember</span>
+          <h2 class="step-title">Catch &amp; Study Words</h2>
+          <p class="step-desc">
+            Save words in 1 click with <strong>+Remember</strong>, practice with
+            built-in Flashcards, and track 21-day mastery.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <span class="step-num">03 · Super</span>
+          <h2 class="step-title">JLPT Scanner &amp; Sentences</h2>
+          <p class="step-desc">
+            Scan any webpage by JLPT level (N5–N1), translate full Japanese
+            selections with Romaji, and customize popup colors.
+          </p>
+        </article>
+      </section>
+
+      <section id="plans" class="plans-section" aria-label="3 Simple Plans">
+        <div class="plans-header">
+          <span class="hero-kicker">3 Simple Plans</span>
+          <h2>Choose Your Pace</h2>
+        </div>
+
+        <div class="plans-grid">
+          <article class="plan-card">
+            <span class="plan-kicker">Essential</span>
+            <h3>Free</h3>
+            <div class="plan-price">0 €</div>
+            <ul>
+              <li>Automatic Furigana on hover (Hiragana / Romaji)</li>
+              <li>Instant &amp; lightweight on every website</li>
+            </ul>
+            <span class="plan-cta free">Free on Chrome Web Store</span>
+          </article>
+
+          <article class="plan-card pro">
+            <span class="plan-kicker">Memorization</span>
+            <h3>Pro</h3>
+            <div class="plan-price">9 € <span>lifetime</span></div>
+            <ul>
+              <li>Everything in Free</li>
+              <li>Instant word translation on hover or click</li>
+              <li>+Remember list &amp; built-in Flashcards</li>
+              <li>Hold-Shift mode &amp; JLPT tags</li>
+            </ul>
+            <a
+              href="https://buy.polar.sh/polar_cl_rfBI7LfzSX8hf1uPjbV63RS3RMVFCYFyJNUOx1sSEUk"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="plan-cta pro"
+            >
+              Get your Pro Key →
+            </a>
+          </article>
+
+          <article class="plan-card super">
+            <span class="plan-kicker">Total Fluency</span>
+            <h3>Super</h3>
+            <div class="plan-price">4.99 € <span>/ month</span></div>
+            <ul>
+              <li>Everything in Pro</li>
+              <li>JLPT Page Scanner with live progress &amp; mastery</li>
+              <li>Full selection translation + Romaji</li>
+              <li>Custom popup colors &amp; regular updates</li>
+            </ul>
+            <a
+              href="https://buy.polar.sh/polar_cl_DHoNgzBGyFUvY6xIaFiNRTKTAfh2MZpMyuJ703eFJEk"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="plan-cta super"
+            >
+              Get your Super Key →
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <section class="plans-section" aria-label="How to Activate Your Key">
+        <div class="plans-header">
+          <span class="hero-kicker">30-Second Setup</span>
+          <h2>How to Activate Your Key</h2>
+        </div>
+
+        <div class="tutorial-grid">
+          <article class="tuto-card">
+            <span class="step-num">Step 1 · Get Key</span>
+            <h3 class="step-title">Choose Pro or Super</h3>
+            <p class="step-desc">
+              Click <strong>Get your Pro Key</strong> or <strong>Get your Super Key</strong> above or in the extension&apos;s <strong>Plans</strong> tab.
+            </p>
+            <div class="tuto-mockup">
+              <span class="mock-pill">Get your Super Key →</span>
+            </div>
+          </article>
+
+          <article class="tuto-card">
+            <span class="step-num">Step 2 · Copy Key</span>
+            <h3 class="step-title">Copy Your License Key</h3>
+            <p class="step-desc">
+              After checkout, copy your personal license key displayed on the confirmation screen (and emailed to you).
+            </p>
+            <div class="tuto-mockup">
+              <div class="mock-key">FURI-9F4A-8C21-XXXX</div>
+            </div>
+          </article>
+
+          <article class="tuto-card">
+            <span class="step-num">Step 3 · Unlock</span>
+            <h3 class="step-title">Paste &amp; Activate</h3>
+            <p class="step-desc">
+              Open the <strong>Furi For All</strong> Side Panel → <strong>Plans</strong> tab, paste your key at the top, and click <strong>Activate</strong>.
+            </p>
+            <div class="tuto-mockup">
+              <div class="mock-row">
+                <span class="mock-input">FURI-9F4A-8C21...</span>
+                <span class="mock-btn">Activate</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        <span>© Furi For All · Contextual Japanese Reader</span>
+        <div>
+          <a href="privacy.html">Privacy Policy</a> ·
+          <a href="mailto:furiforall@gmail.com?subject=Furi%20For%20All%20Support">Support</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>
