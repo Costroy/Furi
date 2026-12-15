@@ -50,52 +50,105 @@
         font-size: 14.5px;
       }
 
-      a {
+      a,
+      .contact-btn {
         color: #ca94ff;
+      }
+
+      .contact-btn {
+        appearance: none;
+        background: rgba(202, 148, 255, 0.14);
+        border: 1px solid rgba(202, 148, 255, 0.35);
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
       }
     </style>
   </head>
   <body>
     <main>
       <h1>Privacy Policy — Furi For All</h1>
-      <p>Last updated: December 9, 2026</p>
-
-      <h2>1. Data Stored Locally</h2>
+      <p>Last updated: December 13, 2026</p>
       <p>
-        Your saved words (<strong>Remember list</strong>), flashcard mastery
-        progress, theme preferences, and license key are stored locally in your
-        browser via <code>chrome.storage.local</code>. We do not operate any
-        tracking server or sell personal data.
+        This Privacy Policy applies to the <strong>Furi For All</strong> Chrome
+        Extension, Web App (PWA), and Android Application
+        (<code>com.furiforall.app</code>).
       </p>
 
-      <h2>2. Dictionary &amp; Translation Requests</h2>
+      <h2>1. Zero Server Collection &amp; Local Storage</h2>
+      <p>
+        Furi For All does not require an account and does not collect, store,
+        track, or sell any personal data on external servers. Your saved
+        vocabulary (<strong>Remember list</strong>), flashcard mastery progress,
+        reading preferences, and license key are stored exclusively on your own
+        device (<code>chrome.storage.local</code> on desktop browsers or local
+        app storage on Android / PWA). You can clear your saved data at any time
+        directly within the app.
+      </p>
+
+      <h2>2. On-Device Offline Manga OCR (Android)</h2>
+      <p>
+        When you import manga images or scan speech bubbles in the Android app,
+        Japanese text recognition is performed <strong>100% locally on your
+        device</strong> using Google ML Kit Text Recognition. Your images and
+        screen captures are processed in memory on your phone and are
+        <strong>never uploaded or transmitted</strong> to any external server.
+      </p>
+
+      <h2>3. Dictionary &amp; Translation Requests</h2>
       <ul>
         <li>
-          When you hover over or scan Japanese words, only the hovered word or
-          extracted kanji term is sent to the public Jisho dictionary API to
-          fetch Furigana readings and English definitions.
+          Common JLPT N5–N1 words are resolved offline using the dictionary
+          bundled inside the app. When a word is not found locally, only the
+          queried Japanese term is sent over HTTPS to the public Jisho
+          dictionary API (<code>jisho.org</code>) to retrieve Furigana readings
+          and English definitions.
         </li>
         <li>
-          When you use the Super selection translator, the selected Japanese
-          passage is translated locally on your device using Chrome&apos;s
-          built-in Translator API when available, or via Google Translate when
-          the local model is unavailable.
+          When you translate a selected sentence or manga bubble, only the
+          selected Japanese snippet is sent over HTTPS to the translation
+          endpoint (<code>translate.googleapis.com</code>) or processed via your
+          browser&apos;s built-in local translator when available.
         </li>
       </ul>
 
-      <h2>3. License Verification</h2>
-      <p>
-        If you activate a Pro or Super license key, the extension verifies your
-        key with our licensing provider (Polar.sh) to confirm active status.
-      </p>
+      <h2>4. License Verification &amp; Device Permissions</h2>
+      <ul>
+        <li>
+          If you activate an existing license key, the key string is verified
+          over HTTPS with our licensing provider (<code>api.polar.sh</code>) to
+          confirm validity.
+        </li>
+        <li>
+          The Android application requests only standard
+          <code>INTERNET</code> permission. It does not request access to your
+          camera, microphone, contacts, or location.
+        </li>
+      </ul>
 
-      <h2>4. Contact</h2>
+      <h2>5. Contact</h2>
       <p>
-        For support or privacy questions, contact
-        <a href="mailto:furiforall@gmail.com">furiforall@gmail.com</a>.
+        For privacy inquiries, support, or data questions, reach our support
+        team:
+        <button id="privacyContactBtn" type="button" class="contact-btn">
+          Contact Support
+        </button>
       </p>
 
       <p><a href="index.html">← Back to Furi For All</a></p>
     </main>
+    <script>
+      document
+        .getElementById("privacyContactBtn")
+        ?.addEventListener("click", () => {
+          const u = "furiforall";
+          const d = "gmail.com";
+          window.location.href =
+            "mailto:" + u + "@" + d + "?subject=Privacy%20Inquiry%20-%20Furi%20For%20All";
+        });
+    </script>
   </body>
 </html>

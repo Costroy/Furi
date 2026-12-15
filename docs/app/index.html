@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#131318" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Tap-to-read Japanese Furigana, instant translations, JLPT scanner, and flashcards — 100% offline-ready." />
+  <title>Furi For All — Mobile Reader</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ==================== COMPACT TOP HEADER ==================== -->
+  <header class="top-bar" data-furi-ui="true">
+    <div class="brand-cluster">
+      <img src="./icons/logo.svg" alt="Furi For All" class="brand-logo" width="26" height="26" />
+      <span class="brand-title">Furi For All</span>
+      <button id="planBadge" type="button" class="plan-pill plan-pro" title="View plans">◆ SUPER</button>
+    </div>
+
+    <div class="header-right">
+      <button id="headerThemeBtn" type="button" class="theme-chip" title="Switch Dark / Light theme" aria-label="Switch Dark or Light theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <div class="mode-switch" role="tablist" aria-label="Reading mode">
+        <button id="modeWebBtn" type="button" class="mode-btn active" role="tab" aria-selected="true">Web</button>
+        <button id="modeTextBtn" type="button" class="mode-btn" role="tab" aria-selected="false">Text</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TEXT READER MODE ==================== -->
+  <main id="textModeView" class="reader-shell hidden">
+    <div class="reader-toolbar" data-furi-ui="true">
+      <button id="openPasteBtn" type="button" class="tool-chip">Paste / Edit</button>
+      <label class="tool-chip" for="txtFileInput">Import .txt</label>
+      <input id="txtFileInput" type="file" accept=".txt,text/plain" class="visually-hidden" />
+      <button id="toggleSamplesBtn" type="button" class="tool-chip">Samples</button>
+      <button id="toolbarScanBtn" type="button" class="tool-chip tool-chip-accent">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><circle cx="11.5" cy="14" r="2.5"/><path d="m13.5 16 2 2"/></svg>Scan JLPT
+      </button>
+      <span id="offlineDictStatus" class="dict-pill" title="Offline JLPT dictionary status">Offline Dict</span>
+    </div>
+
+    <div id="samplesBar" class="samples-bar hidden" data-furi-ui="true"></div>
+
+    <article class="reading-card">
+      <div class="reading-meta" data-furi-ui="true">
+        <span id="articleLevelBadge" class="jlpt-badge jlpt-N3">N3</span>
+        <h1 id="articleTitle" class="article-title">Loading sample...</h1>
+      </div>
+      <div id="readerCanvas" class="reader-canvas" lang="ja"></div>
+      <p class="reader-footnote" data-furi-ui="true">
+        Tap any Japanese word for instant Furigana. Select a sentence to translate with Super.
+      </p>
+    </article>
+  </main>
+
+  <!-- ==================== WEB / BOOKMARKS MODE ==================== -->
+  <section id="webModeView" class="web-shell" data-furi-ui="true">
+    <div id="webBookmarksHome" class="web-hero-card">
+      <h2>Japanese Web</h2>
+      <p class="muted-text">
+        Search any Japanese topic or pick a site below.
+      </p>
+
+      <form id="webUrlForm" class="web-search-inline">
+        <input
+          id="webUrlInput"
+          type="search"
+          enterkeyhint="search"
+          placeholder="Search Japanese or enter URL..."
+          aria-label="Search Japanese web or enter URL"
+        />
+        <button type="submit" class="btn btn-ruby btn-sm">Search</button>
+      </form>
+
+      <div id="recentPagesSection" class="recent-pages-wrap hidden">
+        <div class="section-mini-label">Recently Visited</div>
+        <div id="recentPagesList" class="recent-pages-list"></div>
+      </div>
+
+      <div class="section-mini-label" style="margin-top: 14px;">Quick Sites</div>
+      <div class="bookmarks-grid">
+        <button type="button" class="bookmark-card" data-url="https://ja.wikipedia.org/">
+          <span class="bm-badge">N2–N1</span>
+          <strong>Wikipedia 日本語</strong>
+          <span class="bm-url">ja.wikipedia.org</span>
+        </button>
+        <button type="button" class="bookmark-card" data-url="https://www3.nhk.or.jp/news/easy/">
+          <span class="bm-badge">N4–N3</span>
+          <strong>NHK News Web Easy</strong>
+          <span class="bm-url">nhk.or.jp/news/easy</span>
+        </button>
+        <button type="button" class="bookmark-card" data-url="https://www.aozora.gr.jp/">
+          <span class="bm-badge">Literature</span>
+          <strong>Aozora Bunko 青空文庫</strong>
+          <span class="bm-url">aozora.gr.jp</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="webFrameWrap" class="web-frame-wrap hidden">
+      <div class="web-frame-banner">
+        <button id="webBackHomeBtn" type="button" class="btn btn-subtle btn-sm">← Bookmarks</button>
+        <span id="webCurrentHost" class="web-host-label"></span>
+        <button id="webOpenExternalBtn" type="button" class="btn btn-subtle btn-sm" title="Open in browser if blocked">↗</button>
+      </div>
+      <iframe
+        id="webFrame"
+        class="web-frame"
+        title="Japanese Web Reader"
+        sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    </div>
+  </section>
+
+  <!-- ==================== FLOATING QUICK MENU POPOVER ==================== -->
+  <div id="quickMenuPopover" class="quick-menu hidden" data-furi-ui="true" role="dialog" aria-label="Quick reading switches">
+    <div class="qm-header">
+      <span>Quick Switches</span>
+      <button id="qmCloseBtn" type="button" class="icon-mini-btn" aria-label="Close quick menu">×</button>
+    </div>
+
+    <div class="qm-row">
+      <span class="qm-label">Reading</span>
+      <div class="seg-group">
+        <button id="qmHiraBtn" type="button" class="seg-btn active">あ</button>
+        <button id="qmRomajiBtn" type="button" class="seg-btn">Abc</button>
+      </div>
+    </div>
+
+    <div class="qm-row">
+      <span class="qm-label">Translation <span id="qmTransLock" class="lock-mini hidden">Pro</span></span>
+      <label class="switch">
+        <input id="qmTransToggle" type="checkbox" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="qm-row">
+      <span class="qm-label">Text Size</span>
+      <div class="seg-group">
+        <button id="qmFontDownBtn" type="button" class="seg-btn">A-</button>
+        <span id="qmFontVal" class="qm-val">19px</span>
+        <button id="qmFontUpBtn" type="button" class="seg-btn">A+</button>
+      </div>
+    </div>
+
+    <div class="qm-row">
+      <span class="qm-label">Theme</span>
+      <div class="seg-group">
+        <button id="qmThemeAutoBtn" type="button" class="seg-btn active">Auto</button>
+        <button id="qmThemeDarkBtn" type="button" class="seg-btn">Dark</button>
+        <button id="qmThemeLightBtn" type="button" class="seg-btn">Light</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING THUMB DOCK (UNOBTRUSIVE) ==================== -->
+  <nav class="thumb-dock" data-furi-ui="true" aria-label="Reading controls">
+    <button id="fabToggleFuri" type="button" class="dock-btn dock-ruby active" title="Toggle Furigana ON/OFF" aria-label="Toggle Furigana">
+      <img src="./icons/logo.svg" alt="" width="22" height="22" />
+      <span id="fabFuriDot" class="furi-dot"></span>
+    </button>
+    <button id="fabScan" type="button" class="dock-btn" title="JLPT Page Scanner" aria-label="JLPT Scanner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><circle cx="11.5" cy="14" r="2.5"/><path d="m13.5 16 2 2"/></svg>
+    </button>
+    <button id="fabSheet" type="button" class="dock-btn dock-drawer-btn" title="Remember & Flashcards" aria-label="Open Remember and Flashcards">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span id="dockDeckBadge" class="dock-badge hidden">0</span>
+    </button>
+    <button id="fabQuickMenu" type="button" class="dock-btn" title="Quick switches" aria-label="Quick switches">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="currentColor"/></svg>
+    </button>
+    <button id="fabSettings" type="button" class="dock-btn" title="Settings" aria-label="Open Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </nav>
+
+  <!-- ==================== BOTTOM SHEET (4 TABS) ==================== -->
+  <div id="sheetBackdrop" class="sheet-backdrop hidden" data-furi-ui="true"></div>
+  <aside id="bottomSheet" class="bottom-sheet hidden" data-furi-ui="true" aria-label="Furi For All Panel">
+    <div class="sheet-handle-row">
+      <div class="sheet-handle"></div>
+      <button id="closeSheetBtn" type="button" class="icon-mini-btn" aria-label="Close drawer">×</button>
+    </div>
+
+    <div class="sheet-tabs" role="tablist">
+      <button id="tabReaderBtn" type="button" class="sheet-tab active" data-tab="reader">Reader</button>
+      <button id="tabDeckBtn" type="button" class="sheet-tab" data-tab="deck">
+        Remember <span id="deckCountBadge" class="tab-badge hidden">0</span>
+      </button>
+      <button id="tabPlansBtn" type="button" class="sheet-tab" data-tab="plans">Plans</button>
+      <button id="tabSettingsBtn" type="button" class="sheet-tab" data-tab="settings">Settings</button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- TAB 1: READER (JLPT PAGE SCANNER) -->
+      <section id="viewReader" class="sheet-view">
+        <div class="card">
+          <div class="card-head">
+            <h3>JLPT Page Scanner</h3>
+            <span id="jlptBadgePill" class="pill-accent">N3</span>
+          </div>
+          <p id="scanTargetLabel" class="scan-target-label">Target: Current Text</p>
+          <p class="muted-text">Extract vocabulary matching your target JLPT level.</p>
+          <div class="jlpt-grid">
+            <button type="button" class="jlpt-btn" data-jlpt="N5">N5</button>
+            <button type="button" class="jlpt-btn" data-jlpt="N4">N4</button>
+            <button type="button" class="jlpt-btn active" data-jlpt="N3">N3</button>
+            <button type="button" class="jlpt-btn" data-jlpt="N2">N2</button>
+            <button type="button" class="jlpt-btn" data-jlpt="N1">N1</button>
+            <button type="button" class="jlpt-btn" data-jlpt="ALL">All</button>
+          </div>
+          <button id="scanPageBtn" type="button" class="btn btn-ruby btn-full">Remember this Page</button>
+        </div>
+
+        <div id="scanProgressCard" class="card hidden">
+          <div class="card-head">
+            <span>Scanning text...</span>
+            <strong id="scanProgressPct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="scanBarFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="scanResultsWrap" class="hidden">
+          <div class="results-head">
+            <span id="scanSummaryText" class="muted-text"></span>
+            <button id="addAllScanBtn" type="button" class="btn btn-subtle btn-sm">+ Add All</button>
+          </div>
+          <div id="scanList" class="word-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REMEMBER (DECK, 21-DAY MASTERY & FLASHCARDS) -->
+      <section id="viewDeck" class="sheet-view hidden">
+        <div id="masteryCard" class="card">
+          <div class="card-head">
+            <h3>21-Day Mastery <span id="masteryLockBadge" class="lock-mini hidden">Super</span></h3>
+            <strong id="masteryPercent">0%</strong>
+          </div>
+          <div id="masteryStats" class="muted-text">0 / 0 known</div>
+          <div class="progress-track">
+            <div id="masteryBarFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <p id="masteryHint" class="tiny-hint">Words unclicked for 21 days become Mastered.</p>
+        </div>
+
+        <div class="deck-actions-row">
+          <button id="startFlashcardsBtn" type="button" class="btn btn-ruby flex-1">Study Flashcards</button>
+          <button id="clearDeckBtn" type="button" class="btn btn-subtle">Clear</button>
+        </div>
+
+        <div id="deckList" class="word-list"></div>
+      </section>
+
+      <!-- TAB 3: PLANS (FREE / PRO / SUPER + POLAR LICENSE) -->
+      <section id="viewPlans" class="sheet-view hidden">
+        <div class="plans-stack">
+          <div class="plan-card">
+            <div class="plan-top">
+              <div>
+                <h3>Free</h3>
+                <span class="plan-price">€0</span>
+              </div>
+              <span id="badgeFreeActive" class="active-tag hidden">Active</span>
+            </div>
+            <ul class="plan-features">
+              <li>Tap-to-read Furigana (Hiragana / Romaji)</li>
+              <li>Offline 7,695-word JLPT dictionary</li>
+            </ul>
+            <button id="cardFreeBtn" type="button" class="btn btn-subtle btn-full">Select Free</button>
+          </div>
+
+          <div class="plan-card plan-card-pro">
+            <div class="plan-top">
+              <div>
+                <h3>Pro</h3>
+                <span class="plan-price">€9 <small>lifetime</small></span>
+              </div>
+              <span id="badgeProActive" class="active-tag hidden">Active</span>
+            </div>
+            <ul class="plan-features">
+              <li>Everything in Free</li>
+              <li>Instant word translation on tap</li>
+              <li>Save words to +Remember list & JLPT tags</li>
+            </ul>
+            <button id="cardProBtn" type="button" class="btn btn-amethyst btn-full">Get your Pro Key</button>
+          </div>
+
+          <div class="plan-card plan-card-super">
+            <div class="plan-top">
+              <div>
+                <h3>Super</h3>
+                <span class="plan-price">€4.99 <small>/ month</small></span>
+              </div>
+              <span id="badgeSuperActive" class="active-tag hidden">Active</span>
+            </div>
+            <ul class="plan-features">
+              <li>Everything in Pro</li>
+              <li>Built-in Touch Flashcards</li>
+              <li>JLPT Page Scanner + 21-day Mastery</li>
+              <li>Full sentence selection translation + Romaji</li>
+              <li>Custom Popup Colors</li>
+            </ul>
+            <button id="cardSuperBtn" type="button" class="btn btn-ruby btn-full">Get your Super Key</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Activate Existing License Key</h3>
+          <p class="muted-text">Already have a Furi For All key? Enter it below to unlock your features across devices.</p>
+          <div class="license-row">
+            <input id="plansLicenseInput" type="text" placeholder="FURI-XXXX-XXXX-XXXX" autocomplete="off" />
+            <button id="plansActivateBtn" type="button" class="btn btn-ruby btn-sm">Activate</button>
+          </div>
+          <p id="plansLicenseStatus" class="status-text"></p>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section id="viewSettings" class="sheet-view hidden">
+        <div class="card">
+          <h3>Reading Preferences</h3>
+
+          <div class="setting-row">
+            <span>Enable Tap Furigana</span>
+            <label class="switch">
+              <input id="setEnabledToggle" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <span>Reading Display</span>
+            <div class="seg-group">
+              <button id="setHiraBtn" type="button" class="seg-btn active">Hiragana</button>
+              <button id="setRomajiBtn" type="button" class="seg-btn">Romaji</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span>Theme</span>
+            <div class="seg-group">
+              <button id="setThemeAutoBtn" type="button" class="seg-btn active">Auto</button>
+              <button id="setThemeLightBtn" type="button" class="seg-btn">Light</button>
+              <button id="setThemeDarkBtn" type="button" class="seg-btn">Dark</button>
+            </div>
+          </div>
+
+          <div id="setTransRow" class="setting-row">
+            <span>Show Word Translation <span id="setTransLock" class="lock-mini hidden">Pro</span></span>
+            <label class="switch">
+              <input id="setTransToggle" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div id="customColorsCard" class="card">
+          <div class="setting-row">
+            <span>Custom Popup Colors <span id="colorsLockBadge" class="lock-mini hidden">Super</span></span>
+            <label class="switch">
+              <input id="customColorsToggle" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="colorPickersWrap" class="color-grid disabled">
+            <label class="color-field">
+              <span>Background</span>
+              <input id="colorBgInput" type="color" value="#1B1B20" />
+            </label>
+            <label class="color-field">
+              <span>Furigana</span>
+              <input id="colorFuriInput" type="color" value="#CA94FF" />
+            </label>
+            <label class="color-field">
+              <span>Translation</span>
+              <input id="colorTradInput" type="color" value="#FF5168" />
+            </label>
+          </div>
+          <button id="resetColorsBtn" type="button" class="btn btn-subtle btn-sm">Reset Defaults</button>
+        </div>
+
+        <div class="card">
+          <h3>License Key</h3>
+          <div class="license-row">
+            <input id="licenseKeyInput" type="text" placeholder="Paste license key" autocomplete="off" />
+            <button id="activateLicenseBtn" type="button" class="btn btn-ruby btn-sm">Activate</button>
+          </div>
+          <button id="deactivateLicenseBtn" type="button" class="btn btn-subtle btn-sm hidden" style="margin-top: 8px;">Remove License</button>
+          <p id="licenseStatus" class="status-text"></p>
+        </div>
+
+<div class="card">
+          <h3>Support & Bug Reports</h3>
+          <p class="muted-text">
+            Need help, found a bug, or have a question about your subscription?
+          </p>
+          <div class="deck-actions-row">
+            <button id="contactSupportBtn" type="button" class="btn btn-subtle flex-1">Contact Support</button>
+            <button id="reportBugBtn" type="button" class="btn btn-subtle flex-1">Report a Bug</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ==================== PASTE / EDIT TEXT MODAL ==================== -->
+  <div id="pasteModal" class="modal-overlay hidden" data-furi-ui="true" role="dialog" aria-label="Paste Japanese text">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>Paste Japanese Text</h3>
+        <button id="closePasteBtn" type="button" class="icon-mini-btn" aria-label="Close">×</button>
+      </div>
+      <input id="pasteTitleInput" type="text" placeholder="Optional title (e.g. NHK Article)" />
+      <textarea id="pasteTextarea" rows="8" placeholder="ここに日本語の文章を貼り付けてください..."></textarea>
+      <div class="modal-actions">
+        <button id="clearPasteBtn" type="button" class="btn btn-subtle">Clear</button>
+        <button id="applyPasteBtn" type="button" class="btn btn-ruby flex-1">Start Reading</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN TOUCH FLASHCARDS (SUPER) ==================== -->
+  <div id="flashcardsOverlay" class="fc-overlay hidden" data-furi-ui="true" role="dialog" aria-label="Flashcards study session">
+    <div class="fc-top">
+      <span id="fcProgress" class="fc-progress">1 / 1</span>
+      <button id="fcExitBtn" type="button" class="btn btn-subtle btn-sm">Done</button>
+    </div>
+
+    <div id="fcCard" class="fc-card" tabindex="0">
+      <span id="fcJlpt" class="jlpt-badge hidden"></span>
+      <div id="fcWord" class="fc-word">完成</div>
+      <div id="fcTapHint" class="fc-tap-hint">Tap card to reveal</div>
+      <div id="fcBack" class="fc-back hidden">
+        <div id="fcReading" class="fc-reading">かんせい</div>
+        <div id="fcMeaning" class="fc-meaning">complete, completion</div>
+        <div id="fcSentence" class="fc-sentence"></div>
+      </div>
+    </div>
+
+    <div class="fc-controls">
+      <button id="fcAgainBtn" type="button" class="btn btn-subtle flex-1">Still Learning</button>
+      <button id="fcKnownBtn" type="button" class="btn btn-ruby flex-1">I Know It ✓</button>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
